@@ -62,3 +62,7 @@ _mediaSession.onMediaAction.listen((action) {
 - **Platform Support**: Custom actions are currently only supported on **Android**. On iOS, Windows, and Web, these actions will be ignored.
 - **Icon Requirements**: Icons should be white with a transparent background for the best appearance in the Android notification tray.
 - **Resource Names**: Only use the filename without the extension (e.g., use `ic_heart`, not `ic_heart.png`).
+- **Validation Rules**: 
+  - `customIconResource` must only contain lowercase letters, numbers, and underscores (to match Android resource naming conventions).
+  - Any extra data passed in `customExtras` is limited to 50 keys and string values are capped at 1000 characters to prevent memory overflow.
+  - Invalid resource names will be logged as warnings in Logcat and ignored.

@@ -12,7 +12,9 @@ The plugin uses **Media3** to handle background playback and system notification
 Add these to your `android/app/src/main/AndroidManifest.xml`:
 
 ```xml
+<!-- Required to run a foreground service -->
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<!-- Required for media playback services on Android 14 (API 34) -->
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 ```
 
