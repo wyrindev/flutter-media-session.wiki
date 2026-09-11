@@ -46,23 +46,56 @@ if (Platform.isWindows) {
   await FlutterMediaSession().setWindowsAppUserModelId(
     'YourCompany.YourApp.Id',
     // ⚠️ ONLY provide displayName if your app is portable/unpackaged.
-    displayName: 'My Awesome App', 
+    // This will dynamically create a Start Menu shortcut.
+    displayName: 'My Awesome App',
+    // iconPath: 'C:\\path\\to\\icon.ico', // Optional
   );
 }
 ```
 
-> [!WARNING]
-> **Best Practice for Installers:** You should **always omit** `displayName` if you are using a custom installer (like Inno Setup), as those tools already handle shortcut creation.
+> [!NOTE]
+> **Best Practice for Installers / MSIX:** You should **always omit** `displayName` if you are using a custom installer (like Inno Setup), as those tools already handle shortcut creation.
+> 
+> *Note on MSIX:* The plugin automatically detects if your app is running as an MSIX package. If it is, the `setWindowsAppUserModelId` call is safely ignored to prevent conflicts with the OS-managed AUMID and to prevent duplicate shortcuts.
 
 ### 3. Custom Installers (Inno Setup, WiX, etc.)
 
-If you are using a custom installer to distribute your application, you must configure your installer to embed the **AppUserModelID** directly into the Start Menu shortcut it creates.
+If you are using a custom installer to distribute your application, you must configure your installer to embed the **AppUserModelID** directly into the Start Menu shortcut it creates. If you do this, you only need to pass the `id` to the plugin (omitting `displayName`).
 
-**Example: Inno Setup**
+#### Example: Inno Setup
 In your `.iss` script, add the `AppUserModelID` parameter to your shortcut in the `[Icons]` section:
 ```ini
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; AppUserModelID: "YourCompany.YourApp.Id"
+```
+
+#### Example: WiX Toolset
+In your `.wxs` file, add the `ShortcutProperty` to your `Shortcut` element:
+
+```xml
+<Shortcut Id="ApplicationStartMenuShortcut" Name="My Awesome App" ...>
+    <ShortcutProperty Key="System.AppUserModel.ID" Value="YourCompany.YourApp.Id" />
+</Shortcut>
+```
+
+#### Manual Native Implementation
+
+Alternatively, you can modify your `windows/runner/main.cpp` to set the AUMID before the Flutter engine starts:
+
+1. Open `windows/runner/main.cpp`.
+2. Include `<shobjidl.h>`.
+3. Call `SetCurrentProcessExplicitAppUserModelID` in `wWinMain`:
+
+```cpp
+#include <shobjidl.h>
+
+int APIENTRY wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
+                     _In_ LPWSTR lpCmdLine, _In_ int nCmdShow) {
+    // Set the AUMID
+    SetCurrentProcessExplicitAppUserModelID(L"YourCompany.YourApp.Id");
+    
+    // ... existing initialization code
+}
 ```
 
 ---

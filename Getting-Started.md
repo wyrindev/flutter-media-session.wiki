@@ -17,7 +17,7 @@ Add the dependency to your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  flutter_media_session: ^3.0.0
+  flutter_media_session: ^3.0.4
 ```
 
 Then, run the following command in your terminal:
