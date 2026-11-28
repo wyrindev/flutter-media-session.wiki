@@ -1,6 +1,6 @@
 # flutter_media_session Wiki
 
-Welcome to the official documentation for **flutter_media_session**!
+For installation, platform setup, and examples, open the [interactive v3.3 guide](https://docs.wyrin.dev/flutter-media-session/v3.3/).
 
 This plugin provides a robust and seamless way to integrate your Flutter application with system-level media controls across multiple platforms. Whether it's the lock screen on iOS, the notification tray on Android, or the System Media Transport Controls (SMTC) on Windows, this plugin has you covered.
 
@@ -8,13 +8,14 @@ This plugin provides a robust and seamless way to integrate your Flutter applica
 
 ## Key Features
 
-*   **Multi-Platform Support**: Android, iOS, macOS, Windows, and Web.
+*   **Multi-Platform Support**: Android, iOS, macOS, Windows, Linux, and Web.
 *   **Modern Adapter Architecture**: Out-of-the-box support for `just_audio` and `media_kit` via clean bind/unbind workflows, with easy support for custom players.
 *   **Metadata Sync**: Effortlessly display title, artist, album, and high-quality artwork.
 *   **Playback Control**: Synchronize play/pause states and seek positions.
 *   **System Actions**: Respond to hardware buttons, headsets, and system UI controls.
 *   **Android Power User Features**: Custom notification buttons and automatic audio focus handling.
-*   **Windows Identity**: Professional branding in the Windows media center.
+*   **App Identity**: Set the identity used by Windows SMTC and Linux MPRIS.
+*   **Android Auto**: Opt in to library browsing, voice playback requests, and playback resumption.
 
 ---
 

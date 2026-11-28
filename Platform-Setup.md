@@ -1,32 +1,14 @@
-# 🛠️ Platform Setup
+# Platform Setup
 
-Each platform requires a bit of configuration to ensure the media session works correctly and looks professional.
+## Android
 
----
+Standard media controls require no additional setup. The plugin registers the media service and declares its permissions through manifest merging.
 
-## 🤖 Android
+See **Step 4 → Android Auto** in the [interactive v3.3 guide](https://docs.wyrin.dev/flutter-media-session/v3.3/) for the media declaration and optional cold start. See **Android Permission Minimization** in the same step to check for unused manifest permissions.
 
-The plugin uses **Media3** to handle background playback and system notifications.
+## iOS
 
-### 1. Permissions
-Add these to your `android/app/src/main/AndroidManifest.xml`:
-
-```xml
-<!-- Required to run a foreground service -->
-<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-<!-- Required for media playback services on Android 14 (API 34) -->
-<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-```
-
-### 2. Service Configuration
-The plugin automatically declares the `MediaSessionService` via manifest merging. No manual `<service>` tag is required unless you want to override specific behaviors.
-
----
-
-## 🍎 Apple (iOS & macOS)
-
-### 1. Background Audio (iOS only)
-To keep the media session active when the app is in the background, you must enable the background audio mode in your `Info.plist`:
+For background playback and remote commands, add the `audio` background mode to `ios/Runner/Info.plist`:
 
 ```xml
 <key>UIBackgroundModes</key>
@@ -35,14 +17,31 @@ To keep the media session active when the app is in the background, you must ena
 </array>
 ```
 
-### 2. Sandbox (macOS only)
-If your macOS app is sandboxed, ensure you have enabled the **Audio Input** and **Hardware** permissions in your `.entitlements` files if you plan to use audio. For just controlling media session metadata, standard entitlements are usually sufficient.
+## macOS
 
----
+For HTTP or HTTPS playback in a sandboxed app, enable outgoing network access in the applicable `macos/Runner/*.entitlements` files:
 
-## 🌐 Web
+```xml
+<key>com.apple.security.network.client</key>
+<true/>
+```
 
-The Web implementation uses the **Media Session API**. 
+Standard media controls require no additional setup.
 
-- **Artwork**: Ensure your artwork URLs are CORS-compliant so the browser can fetch them for the media hub.
-- **Interaction**: Most browsers require a user interaction (like a click) before the media session can be fully activated.
+## Windows
+
+Call `activate()` after Flutter creates the main window. See [Windows Setup](Windows-Setup) to configure the app identity shown in SMTC.
+
+## Linux
+
+On Debian or Ubuntu, install the Flutter Linux build dependencies if they are missing:
+
+```bash
+sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+```
+
+The plugin registers the MPRIS player on the D-Bus session bus when activated.
+
+## Web
+
+Standard media controls require no additional setup.

@@ -8,7 +8,7 @@ One of the most powerful features of `flutter_media_session` on Android is the a
 
 The system UI needs a native drawable resource to display the icon for your custom action.
 
-1.  Place your icon (SVG or PNG) in `android/app/src/main/res/drawable/`.
+1.  Place your icon (Android Vector Drawable XML or PNG) in `android/app/src/main/res/drawable/`.
 2.  Give it a simple name like `ic_thumb_up.xml`.
 
 ---
@@ -32,7 +32,7 @@ final likeAction = MediaAction.custom(
 Add your custom action to the list of available actions.
 
 ```dart
-await _mediaSession.updateAvailableActions({
+await FlutterMediaSessionPlatform.instance.updateAvailableActions({
   MediaAction.play,
   MediaAction.pause,
   MediaAction.skipToNext,
@@ -47,7 +47,7 @@ await _mediaSession.updateAvailableActions({
 Listen for the custom action in your `onMediaAction` stream.
 
 ```dart
-_mediaSession.onMediaAction.listen((action) {
+FlutterMediaSessionPlatform.instance.onMediaAction.listen((action) {
   if (action.name == 'like_track') {
     print('User liked the track!');
     // Update your backend or local state

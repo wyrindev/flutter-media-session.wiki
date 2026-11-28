@@ -1,5 +1,7 @@
 # Usage Guide
 
+See the [interactive v3.3 guide](https://docs.wyrin.dev/flutter-media-session/v3.3/) for platform setup and optional features.
+
 Learn how to integrate and use the `flutter_media_session` plugin in your application to synchronize media metadata and playback state with system-level controls using the modern **Adapter Pattern**.
 
 ---
@@ -609,7 +611,7 @@ graph TD
 ### Session States
 
 1.  **Idle**: The initial state. No background service is running on Android, and lock screen/notification widgets are not active.
-2.  **Activated**: Established by calling `session.activate()`. On Android, this boots up the background foreground-service which prevents the OS from killing your audio stream.
+2.  **Activated**: Established by calling `session.activate()`. On Android, activation starts the media service.
 3.  **Bound**: Occurs when `session.bind(adapter)` is called. The adapter takes control of syncing states, metadata, and responding to lock screen play/pause/skip clicks.
 4.  **Unbound**: Calling `session.unbind()` stops the active adapter from updating the media session and releases its player streams. The media session itself remains active.
 5.  **Deactivated**: Established by calling `session.deactivate()`. Releases all system resources, tears down the Android foreground service, and clears system notifications.
@@ -631,17 +633,16 @@ If you need to manually update state or handle actions without using an adapter,
 ## 5. Additional System Controls
 
 ### Audio Interruptions (Android)
-To automatically handle interruptions (like phone calls or other apps starting audio), use `setAutoHandleInterruptions`:
 
-```dart
-await session.setAutoHandleInterruptions(true);
-```
-> [!WARNING]
-> Keep this **disabled** (default is `false`) if your underlying media player (such as `audioplayers`, `just_audio`, or `media_kit`) already manages audio focus automatically.
-> 
-> Because `flutter_media_session` acts as a metadata/command shim, enabling this option will cause the plugin to request audio focus when playback starts. This will strip audio focus from your actual audio player within the same app, causing the actual player to immediately pause or go silent while the system media widget remains stuck in a "playing" state.
-> 
-> Only turn this **on** if your player does *not* request focus itself (e.g. using `video_player` with the `fvp`/`mdk` backend).
+To let the plugin manage audio focus, disable focus requests in your playback engine before calling `setAutoHandleInterruptions(true)`. Leave the plugin setting disabled if the engine manages audio focus.
+
+For spoken audio, pass `pauseWhenDucked: true` to pause during short interruptions such as navigation prompts. Interruption-triggered actions carry `MediaAction.isInterruption`.
+
+### Android Auto
+
+To expose browsable media items, declare Android Auto media support in your app and call `setMediaLibrary(getChildren: ...)`. Handle item selections with `onPlayFromMediaId` and voice requests with `onPlayFromSearch`.
+
+Call `setResumptionItem` to save the item and position for playback resumption. To allow browsing when the phone app is closed, opt in to the shared Flutter engine. See **Step 4 → Android Auto** in the [interactive v3.3 guide](https://docs.wyrin.dev/flutter-media-session/v3.3/) for the complete setup.
 
 ### Background Keep-Alive (Off-Device Casting)
 To keep a backgrounded session alive when audio is rendered **off-device** (e.g. casting to Chromecast or a DLNA device on the local network), use `setBackgroundKeepAlive`:
@@ -654,19 +655,12 @@ While enabled, the platform holds the best keep-alive primitive it has to preven
 - **Android**: A partial wake lock (CPU) + high-performance Wi-Fi lock (radio), declaring `mediaPlayback|connectedDevice` foreground service types.
 - **macOS**: An `IOPMAssertion` preventing idle system sleep.
 - **Windows**: `SetThreadExecutionState` to request the system stay active.
+- **Linux**: Requests a desktop idle inhibitor over D-Bus when supported.
 - **Web**: Best-effort Screen Wake Lock.
 - **iOS**: No-op (background survival depends on native audio playback).
 
 Enable it only during active cast/off-device sessions and disable it when done to avoid unnecessary battery drain.
 
-### Windows AppUserModelID Setup
-On Windows, call `setWindowsAppUserModelId` to show the correct app icon and name in SMTC:
+### App Identity (Windows and Linux)
 
-```dart
-if (Platform.isWindows) {
-  await session.setWindowsAppUserModelId(
-    'your.app.user.model.id',
-    displayName: 'Your App Name',
-  );
-}
-```
+Call `setAppId` before `activate()` to configure Windows SMTC or Linux MPRIS identity. On Linux, use the name of the app's `.desktop` file without the extension. On Windows, see [Windows Setup](Windows-Setup) for packaged and portable apps.

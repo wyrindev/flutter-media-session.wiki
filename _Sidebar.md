@@ -1,15 +1,17 @@
-### 🏠 General
-- [Home](Home)
-- [🚀 Getting Started](Getting-Started)
-- [📖 Usage Guide](Usage-Guide)
-- [🤝 Contributing](Contributing)
+### Documentation
 
-### 🛠️ Platform Specifics
-- **Android**
-  - [Android: Custom Actions](Android-Custom-Actions)
-  - [Audio Focus](Usage-Guide#6️⃣-audio-focus-android)
-- **Windows**
-  - [Windows Setup & Identity](Windows-Setup)
-- **Others**
-  - [iOS & macOS Setup](Platform-Setup#🍎-apple-ios--macos)
-  - [Web Setup](Platform-Setup#🌐-web)
+- [Home](Home)
+- [Getting Started](Getting-Started)
+- [Usage Guide](Usage-Guide)
+- [Interactive v3.3 Guide](https://docs.wyrin.dev/flutter-media-session/v3.3/)
+
+### Platform Setup
+
+- [Platform Setup](Platform-Setup)
+- [Android Auto](Usage-Guide#android-auto)
+- [Android Custom Actions](Android-Custom-Actions)
+- [Windows Setup & Identity](Windows-Setup)
+
+### Project
+
+- [Contributing](Contributing)

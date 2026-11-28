@@ -43,7 +43,7 @@ If you are distributing your application as a portable ZIP (unpackaged) or testi
 ```dart
 if (Platform.isWindows) {
   // Call this as early as possible in your main()
-  await FlutterMediaSession().setWindowsAppUserModelId(
+  await FlutterMediaSession().setAppId(
     'YourCompany.YourApp.Id',
     // ⚠️ ONLY provide displayName if your app is portable/unpackaged.
     // This will dynamically create a Start Menu shortcut.
@@ -56,7 +56,7 @@ if (Platform.isWindows) {
 > [!NOTE]
 > **Best Practice for Installers / MSIX:** You should **always omit** `displayName` if you are using a custom installer (like Inno Setup), as those tools already handle shortcut creation.
 > 
-> *Note on MSIX:* The plugin automatically detects if your app is running as an MSIX package. If it is, the `setWindowsAppUserModelId` call is safely ignored to prevent conflicts with the OS-managed AUMID and to prevent duplicate shortcuts.
+> Windows assigns the identity for MSIX apps. Omit the displayName argument when the installer supplies the shortcut.
 
 ### 3. Custom Installers (Inno Setup, WiX, etc.)
 
